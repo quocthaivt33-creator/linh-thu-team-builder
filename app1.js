@@ -10,16 +10,33 @@ try{const t=new URLSearchParams(location.search).get("t");if(t)team=JSON.parse(n
 const pImg=pk=>{if(!pk||!imgs.models)return"";const mk=(imgs.pets&&imgs.pets[pk])||pk,e=imgs.models[mk]||Object.values(imgs.models).find((_,i)=>Object.keys(imgs.models)[i].startsWith(pk));return e&&e.src?CDN+e.src:"";};
 const cImg=c=>{if(!c)return"";const ic=c.icon||"";if(imgs.cards){const e=imgs.cards[ic]||imgs.cards[ic.toLowerCase()]||imgs.cards[ic.toUpperCase()];if(e&&e.src)return CDN+e.src;}return ic?`${CDN}assets/cards/${ic.toLowerCase()}.png`:"";};
 const cNum=ck=>{const o=getCardOrder(ck);return o<9999?String(o).padStart(3,"0"):"";};
-const getCardStat=(ck,l="1")=>{const c=cards[ck];if(!c)return{};const st=(c.level_values&&c.level_values[l])||(stats[c.skill]||stats[c.name]||{})[l]||{};return{...c,...st};};
-const getCost=sl=>Math.round(sl.s.reduce((a,x)=>a+(x.c&&cards[x.c]?parseFloat(getCardStat(x.c,x.l).cost)||0:0),0)*10)/10;
+const getCardStat=(ck,l="1")=>{
+  const c=cards[ck];if(!c)return{};
+  const st=(c.level_values&&c.level_values[l])||(stats[c.skill]||stats[c.name]||{})[l]||{};
+  const m={...c,...st};
+  const realCost=m.cost!==undefined&&m.cost!==""?Math.round((parseFloat(m.cost)/2)*10)/10:0;
+  const realCd=parseInt(m.cooldown||0,10)>0?parseInt(m.cooldown,10)-1:0;
+  return{...m,realCost,realCd};
+};
+const getCost=sl=>Math.round(sl.s.reduce((a,x)=>a+(x.c&&cards[x.c]?getCardStat(x.c,x.l).realCost:0),0)*10)/10;
 const getDesc=(c,l)=>{let d=tr(c.description),st=(c.level_values&&c.level_values[l])||(stats[c.skill]||stats[c.name]||{})[l];if(st)Object.keys(st).forEach(k=>{d=d.replaceAll(`[${k}]`,st[k]);});return d;};
 
-const groupMap={};
-catGroups.forEach(g=>{if(Array.isArray(g.cards)){if(g.id)groupMap[g.id]=g.cards;if(g.label)groupMap[g.label]=g.cards;}});
+const cardByName={};
+cKeys.forEach(k=>{cardByName[k]=k;if(cards[k].name)cardByName[cards[k].name]=k;if(cards[k].skill&&!cardByName[cards[k].skill])cardByName[cards[k].skill]=k;});
 
 function getPetExclusive(pk){
-  if(!pk||!cats[pk])return [];
+  if(!pk)return [];
   const set=new Set();
-  cats[pk].forEach(cat=>{if(cat.type!=="copy"&&Array.isArray(cat.cards))cat.cards.forEach(c=>{if(cards[c])set.add(c);});});
+  if(cats[pk]){
+    cats[pk].forEach(cat=>{
+      if(cat.type!=="copy"&&Array.isArray(cat.cards)){
+        cat.cards.forEach(c=>{const found=cardByName[c]||cKeys.find(k=>k.startsWith(c));if(found&&cards[found])set.add(found);});
+      }
+    });
+  }
+  cKeys.forEach(ck=>{
+    const pr=cards[ck].pet_range;
+    if(Array.isArray(pr)&&pr.some(r=>r.type==="pet"&&(r.text===pk||r.name===pk)))set.add(ck);
+  });
   return Array.from(set).sort((a,b)=>getCardOrder(a)-getCardOrder(b));
 }

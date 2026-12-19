@@ -19,7 +19,7 @@ function render(){
       wr.onmouseenter=()=>{if(co)show(sk.c,sk.l);};
       if(co){
         const cim=document.createElement("img");cim.src=cImg(co);wr.appendChild(cim);
-        wr.insertAdjacentHTML("beforeend",`<span class="ctag">${co.cost}C</span><span class="num">${cNum(sk.c)}</span>`);
+        wr.insertAdjacentHTML("beforeend",`<span class="ctag">${co.realCost}C</span><span class="num">${cNum(sk.c)}</span>`);
       }else wr.innerHTML=`<div style="height:100%;display:flex;align-items:center;justify-content:center;color:#475569;font-size:10px">Ô ${j+1}</div>`;
       box.appendChild(wr);
       if(co){
@@ -51,10 +51,7 @@ function render(){
   const side=document.createElement("div");side.className="side";
   const inp=document.createElement("input");inp.type="text";inp.placeholder="🔍 Tìm tên / số thẻ...";inp.value=qTxt;inp.oninput=e=>{qTxt=e.target.value;updateGrid();};side.appendChild(inp);
 
-  const filterItems=[["EXCL","▶ Thẻ riêng của Pet"],["GLOBAL","▶ Toàn bộ kho thẻ (#001→963)"]];
-  if(!filterItems.some(x=>x[0]===fMode))fMode="EXCL";
-
-  filterItems.forEach(([id,lb])=>{
+  [["EXCL","▶ Thẻ riêng của Pet"],["GLOBAL","▶ Toàn bộ kho thẻ (#001→963)"]].forEach(([id,lb])=>{
     const b=document.createElement("button");b.className=`fbtn ${fMode===id?"active":""}`;b.textContent=lb;
     b.onclick=()=>{fMode=id;side.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("active"));b.classList.add("active");updateGrid();};side.appendChild(b);
   });
@@ -78,10 +75,10 @@ function updateGrid(){
 
   ig.innerHTML="";
   list.forEach(ck=>{
-    const co=getCardStat(ck,"1"),isEq=eqSet.has(ck),dis=!isEq&&(Math.round((cost+(parseFloat(co.cost)||0))*10)/10>C);
+    const co=getCardStat(ck,"1"),isEq=eqSet.has(ck),dis=!isEq&&(Math.round((cost+co.realCost)*10)/10>C);
     const it=document.createElement("div");it.className=`item ${isEq?"eq":""} ${dis?"dis":""}`;it.onclick=()=>{show(ck,"1");togSk(ck);};it.onmouseenter=()=>show(ck,"1");
     const im=document.createElement("img");im.src=cImg(co);it.appendChild(im);
-    it.insertAdjacentHTML("beforeend",`<span class="ctag">${co.cost}C</span><span class="num">${cNum(ck)}</span>${isEq?`<div class="chk">✔</div>`:""}`);
+    it.insertAdjacentHTML("beforeend",`<span class="ctag">${co.realCost}C</span><span class="num">${cNum(ck)}</span>${isEq?`<div class="chk">✔</div>`:""}`);
     ig.appendChild(it);
   });
 }
@@ -95,11 +92,11 @@ function updatePetSelect(){
 const show=(ck,l)=>{
   if(!ck||!cards[ck])return;hCard=ck;hLvl=l;const co=getCardStat(ck,l),b=document.getElementById("dbar");if(!b)return;
   b.innerHTML=`<div class="d-head"><img src="${cImg(co)}"><div><div style="font-size:15px;font-weight:700;color:#fbbf24">${tr(co.name)}</div><div style="font-size:12px;color:#38bdf8;margin-top:4px">Số thẻ: <b>#${cNum(ck)}</b> • Phẩm: <b>${co.rarity}</b></div><div style="font-size:12px;color:#a6e3a1;margin-top:2px">Đang xem: <b>Cấp ${l}</b></div></div></div>
-  <div class="d-grid"><div>Cost: <b>${co.cost}</b></div><div>Tiêu hao SP: <b>${co.sp_cost}</b></div><div>Hồi chiêu: <b>${co.cooldown} lượt</b></div><div>Ưu tiên: <b>${co.priority}</b></div><div>Loại: <b>${tr(co.cast_type)}</b></div><div>Hệ công: <b>${tr(co.attack_attr)}</b></div></div>
+  <div class="d-grid"><div>Cost: <b>${co.realCost.toFixed(1)}</b></div><div>Tiêu hao SP: <b>${co.sp_cost}</b></div><div>Hồi chiêu: <b>${co.realCd} lượt</b></div><div>Ưu tiên: <b>${co.priority}</b></div><div>Loại: <b>${tr(co.cast_type)}</b></div><div>Hệ công: <b>${tr(co.attack_attr)}</b></div></div>
   <div class="d-desc">${getDesc(co,l)}</div>`;
 };
 const setPet=pk=>{team[cur]={p:pk,s:Array.from({length:S},()=>({c:"",l:"1"}))};hCard=null;render();};
-const togSk=ck=>{const sl=team[cur],i=sl.s.findIndex(x=>x.c===ck);if(i!==-1){sl.s[i]={c:"",l:"1"};render();return;}const ei=sl.s.findIndex(x=>!x.c);if(ei===-1)return alert("Đã đủ 8 ô skill!");if(Math.round((getCost(sl)+(parseFloat(getCardStat(ck,"1").cost)||0))*10)/10>C)return alert("Vượt quá 10 Cost!");sl.s[ei]={c:ck,l:"1"};render();};
+const togSk=ck=>{const sl=team[cur],i=sl.s.findIndex(x=>x.c===ck);if(i!==-1){sl.s[i]={c:"",l:"1"};render();return;}const ei=sl.s.findIndex(x=>!x.c);if(ei===-1)return alert("Đã đủ 8 ô skill!");if(Math.round((getCost(sl)+getCardStat(ck,"1").realCost)*10)/10>C)return alert("Vượt quá 10 Cost!");sl.s[ei]={c:ck,l:"1"};render();};
 const rmSk=j=>{team[cur].s[j]={c:"",l:"1"};render();};
 const setLv=(j,l)=>{team[cur].s[j].l=l;hLvl=l;render();};
 const resetAll=()=>{if(confirm("Xóa đội hình?")){team=Array.from({length:P},()=>({p:"",s:Array.from({length:S},()=>({c:"",l:"1"}))}));history.replaceState({},"",location.pathname);render();}};
