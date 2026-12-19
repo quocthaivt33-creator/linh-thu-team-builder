@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Xếp Đội Hình Linh Thú Online</title>
+<style>
+  *{box-sizing:border-box}body{font-family:'Segoe UI',sans-serif;background:#12131a;color:#e2e8f0;margin:0;padding:10px}
+  .wrap{max-width:1280px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;background:#1e202c;padding:8px 14px;border-radius:8px;border:1px solid #33374d;margin-bottom:8px}
+  .top h1{margin:0;font-size:16px;color:#fbbf24}.btn{background:#10b981;color:#052e16;border:0;padding:6px 12px;border-radius:5px;font-weight:700;cursor:pointer;font-size:12px}
+  .btn-red{background:#ef4444;color:#fff;margin-right:6px}.pbar{display:flex;gap:8px;align-items:center;background:#1e202c;padding:8px 12px;border-radius:8px;border:1px solid #33374d;margin-bottom:8px;flex-wrap:wrap}
+  select,input{background:#12131a;color:#fff;border:1px solid #3f445e;padding:5px 8px;border-radius:5px;font-size:12px}.psel{min-width:220px;font-weight:700}
+  .cbox{margin-left:auto;font-size:13px;font-weight:700;padding:5px 10px;border-radius:5px;background:#0f172a;border:1px solid #fbbf24;color:#fbbf24}
+  .cbox.over{border-color:#ef4444;color:#ef4444;background:#450a0a}.main{display:grid;grid-template-columns:210px 1fr 300px;gap:10px;align-items:start;margin-bottom:10px}
+  .side{background:#1e202c;border:1px solid #33374d;border-radius:8px;padding:7px;display:flex;flex-direction:column;gap:4px;max-height:438px;overflow-y:auto}
+  .fbtn{background:#14151f;color:#cbd5e1;border:1px solid #2e3246;padding:6px 8px;border-radius:5px;text-align:left;cursor:pointer;font-size:12px;font-weight:600}
+  .fbtn.active{background:#423621;border-color:#fbbf24;color:#fbbf24}.inv{background:#1e202c;border:1px solid #33374d;border-radius:8px;padding:8px}
+  .igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;max-height:420px;overflow-y:auto;padding-right:4px}
+  .item{position:relative;aspect-ratio:188/241;background:#12131a;border:2px solid #33374d;border-radius:4px;overflow:hidden;cursor:pointer}
+  .item:hover{border-color:#fbbf24}.item.eq{border-color:#22c55e}.item.dis{opacity:.35;cursor:not-allowed}.item img{width:100%;height:100%;object-fit:cover;display:block}
+  .chk{position:absolute;top:1px;right:1px;background:#16a34a;color:#fff;font-weight:900;font-size:10px;width:15px;height:15px;border-radius:3px;display:flex;align-items:center;justify-content:center}
+  .dbar{background:#1e202c;border:1px solid #33374d;border-radius:8px;padding:12px;min-height:438px}
+  .d-head{display:flex;gap:10px;align-items:center;border-bottom:1px solid #2e3246;padding-bottom:10px;margin-bottom:10px}
+  .d-head img{width:64px;height:82px;border-radius:5px;border:1px solid #fbbf24;object-fit:cover;flex-shrink:0}
+  .d-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;background:#14151f;padding:8px;border-radius:6px;margin-bottom:10px}
+  .d-desc{font-size:13px;line-height:1.5;color:#e2e8f0;background:#14151f;padding:10px;border-radius:6px}
+  .roster{display:flex;flex-direction:column;gap:6px}.r-row{display:flex;align-items:center;gap:10px;background:#1e202c;border:2px solid #2e3246;border-radius:8px;padding:6px 10px;cursor:pointer}
+  .r-row.active{border-color:#fbbf24;background:#26231d}.r-pet{width:190px;flex-shrink:0;display:flex;align-items:center;gap:8px}
+  .r-pet img{width:48px;height:48px;border-radius:6px;background:#0f172a;border:1px solid #3f445e;object-fit:contain;flex-shrink:0}
+  .r-ph{width:48px;height:48px;border-radius:6px;background:#0f172a;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:700;flex-shrink:0}
+  .r-info{min-width:0;flex:1}.r-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r-cost{font-size:11px;color:#38bdf8;margin-top:2px}
+  .r-skills{display:flex;gap:6px;flex:1;overflow-x:auto}.r-slot{width:62px;flex-shrink:0;background:#141312;border:1px solid #3f3b34;border-radius:5px;padding:3px;text-align:center}
+  .r-wrap{position:relative;width:54px;height:68px;margin:0 auto;background:#0c0b0a;border-radius:3px;overflow:hidden}
+  .r-wrap img{width:100%;height:100%;object-fit:cover;display:block}.num{position:absolute;bottom:1px;left:0;right:0;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
+  .ctag{position:absolute;top:1px;left:1px;background:rgba(0,0,0,.85);color:#fbbf24;font-size:8px;font-weight:700;padding:1px 3px;border-radius:2px}
+  .r-lvl{width:100%;margin-top:2px;padding:1px;font-size:10px;color:#fbbf24;background:#12131a;border:1px solid #3f445e;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>🐾 Xếp Đội Hình Linh Thú Online (5 Pet • 8 Skill • 10 Cost)</h1><div><button class="btn btn-red" onclick="resetAll()">Làm mới</button><button class="btn" onclick="share()">🔗 Copy Link</button></div></div>
+  <div class="roster" id="tabs" style="margin-bottom:10px"></div><div id="ws"></div>
+</div>
+<script src="pet-info-data.js"></script><script src="card-data.js"></script><script src="card-ids.js"></script><script src="skill-stat-data.js"></script><script src="translations.js"></script><script src="reader-images-data.js"></script>
+<script src="card-catalogue-data.js"></script><script src="pet-data.js"></script>
+<script src="app1.js"></script><script src="app2.js"></script>
+</body>
+</html>
