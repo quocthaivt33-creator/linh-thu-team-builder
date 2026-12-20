@@ -6,8 +6,8 @@
 <style>
   *{box-sizing:border-box}body{font-family:'Segoe UI',sans-serif;background:#12131a;color:#e2e8f0;margin:0;padding:10px}
   .wrap{max-width:1280px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;background:#1e202c;padding:8px 14px;border-radius:8px;border:1px solid #33374d;margin-bottom:8px}
-  .top h1{margin:0;font-size:16px;color:#fbbf24}.btn{background:#10b981;color:#052e16;border:0;padding:6px 12px;border-radius:5px;font-weight:700;cursor:pointer;font-size:12px}
-  .btn-red{background:#ef4444;color:#fff;margin-right:6px}.pbar{display:flex;gap:8px;align-items:center;background:#1e202c;padding:8px 12px;border-radius:8px;border:1px solid #33374d;margin-bottom:8px;flex-wrap:wrap}
+  .top h1{margin:0;font-size:16px;color:#fbbf24}.btn{background:#10b981;color:#052e16;border:0;padding:6px 12px;border-radius:5px;font-weight:700;cursor:pointer;font-size:12px;text-decoration:none;display:inline-block}
+  .btn-red{background:#ef4444;color:#fff;margin-right:6px}.btn-blue{background:#3b82f6;color:#fff;margin-right:6px}.pbar{display:flex;gap:8px;align-items:center;background:#1e202c;padding:8px 12px;border-radius:8px;border:1px solid #33374d;margin-bottom:8px;flex-wrap:wrap}
   select,input{background:#12131a;color:#fff;border:1px solid #3f445e;padding:5px 8px;border-radius:5px;font-size:12px}.psel{min-width:220px;font-weight:700}
   .cbox{margin-left:auto;font-size:13px;font-weight:700;padding:5px 10px;border-radius:5px;background:#0f172a;border:1px solid #fbbf24;color:#fbbf24}
   .cbox.over{border-color:#ef4444;color:#ef4444;background:#450a0a}.main{display:grid;grid-template-columns:210px 1fr 300px;gap:10px;align-items:start;margin-bottom:10px}
@@ -37,7 +37,14 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><h1>🐾 Xếp Đội Hình Linh Thú Online (5 Pet • 8 Skill • 10 Cost)</h1><div><button class="btn btn-red" onclick="resetAll()">Làm mới</button><button class="btn" onclick="share()">🔗 Copy Link</button></div></div>
+  <div class="top">
+    <h1>🐾 Xếp Đội Hình Linh Thú Online (5 Pet • 8 Skill • 10 Cost)</h1>
+    <div>
+      <a class="btn btn-blue" href="Danh_sach_the_ky_nang.html" target="_blank">📖 Danh sách Thẻ Kỹ Năng</a>
+      <button class="btn btn-red" onclick="resetAll()">Làm mới</button>
+      <button class="btn" onclick="share()">🔗 Copy Link</button>
+    </div>
+  </div>
   <div class="roster" id="tabs" style="margin-bottom:10px"></div><div id="ws"></div>
 </div>
 <script src="pet-info-data.js"></script><script src="card-data.js"></script><script src="card-ids.js"></script><script src="skill-stat-data.js"></script><script src="translations.js"></script><script src="reader-images-data.js"></script>
@@ -48,4 +55,3 @@
 <script src="talent-addon.js"></script>
 </body>
 </html>
-
