@@ -5,8 +5,11 @@
 <title>Xếp Đội Hình Linh Thú Online</title>
 <style>
   *{box-sizing:border-box}body{font-family:'Segoe UI',sans-serif;background:#12131a;color:#e2e8f0;margin:0;padding:10px}
-  .wrap{max-width:1280px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;background:#1e202c;padding:8px 14px;border-radius:8px;border:1px solid #33374d;margin-bottom:8px}
-  .top h1{margin:0;font-size:16px;color:#fbbf24}.btn{background:#10b981;color:#052e16;border:0;padding:6px 12px;border-radius:5px;font-weight:700;cursor:pointer;font-size:12px;text-decoration:none;display:inline-block}
+  .wrap{max-width:1280px;margin:0 auto}.top{display:flex;justify-content:space-between;align-items:center;background:#1e202c;padding:8px 14px;border-radius:8px;border:1px solid #33374d;margin-bottom:8px;gap:10px;flex-wrap:wrap}
+  .top h1{margin:0;font-size:16px;color:#fbbf24}.cre-box{margin-top:5px;font-size:11.5px;color:#94a3b8;display:flex;flex-direction:column;gap:4px}
+  .cre-box b{color:#e2e8f0}.dc-link{background:#5865F2;color:#fff;padding:2px 8px;border-radius:4px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:4px;font-size:11px;width:fit-content}
+  .dc-link:hover{background:#4752C4}
+  .btn{background:#10b981;color:#052e16;border:0;padding:6px 12px;border-radius:5px;font-weight:700;cursor:pointer;font-size:12px;text-decoration:none;display:inline-block}
   .btn-red{background:#ef4444;color:#fff;margin-right:6px}.btn-blue{background:#3b82f6;color:#fff;margin-right:6px}.pbar{display:flex;gap:8px;align-items:center;background:#1e202c;padding:8px 12px;border-radius:8px;border:1px solid #33374d;margin-bottom:8px;flex-wrap:wrap}
   select,input{background:#12131a;color:#fff;border:1px solid #3f445e;padding:5px 8px;border-radius:5px;font-size:12px}.psel{min-width:220px;font-weight:700}
   .cbox{margin-left:auto;font-size:13px;font-weight:700;padding:5px 10px;border-radius:5px;background:#0f172a;border:1px solid #fbbf24;color:#fbbf24}
@@ -38,7 +41,13 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <h1>🐾 Xếp Đội Hình Linh Thú Online (5 Pet • 8 Skill • 10 Cost)</h1>
+    <div>
+      <h1>🐾 Xếp Đội Hình Linh Thú Online (5 Pet • 8 Skill • 10 Cost)</h1>
+      <div class="cre-box">
+        <div>🔹 Cre : <b>Pet Info China</b></div>
+        <div><a class="dc-link" id="my-dc" href="#" target="_blank">💬 Tham gia Discord</a></div>
+      </div>
+    </div>
     <div>
       <a class="btn btn-blue" href="Danh_sach_the_ky_nang.html" target="_blank">📖 Danh sách Thẻ Kỹ Năng</a>
       <button class="btn btn-red" onclick="resetAll()">Làm mới</button>
@@ -47,6 +56,13 @@
   </div>
   <div class="roster" id="tabs" style="margin-bottom:10px"></div><div id="ws"></div>
 </div>
+<script>
+  (function(){
+    var dc = 'https://' + ['discord', 'gg'].join('.') + '/aMfD7ABvZ7';
+    var el = document.getElementById('my-dc');
+    if (el) { el.href = dc; el.textContent = '💬 Tham gia Discord: ' + dc; }
+  })();
+</script>
 <script src="pet-info-data.js"></script><script src="card-data.js"></script><script src="card-ids.js"></script><script src="skill-stat-data.js"></script><script src="translations.js"></script><script src="reader-images-data.js"></script>
 <script src="card-catalogue-data.js"></script><script src="pet-data.js"></script>
 <script src="localization.js"></script>
