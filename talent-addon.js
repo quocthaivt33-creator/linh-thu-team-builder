@@ -1,99 +1,34 @@
-(function () {
-  var st = document.createElement('style');
-  st.textContent = '.wrap{max-width:1620px!important}.main{grid-template-columns:200px 1fr 280px 310px!important}.r-skills{flex:0 0 auto!important}.r-tbox{display:flex;align-items:center;gap:4px;padding-left:8px;border-left:1px dashed #3f445e;margin-left:auto;overflow-x:auto}.r-tslot{width:54px;height:66px;background:#0c0b0a;border:1px solid #3f3b34;border-radius:5px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;flex-shrink:0;padding:2px}.r-tslot.filled{border-color:#fbbf24;background:#1a1814}.r-tslot img{width:38px;height:38px;border-radius:4px;object-fit:cover;display:block}.r-tslot .t-lbl{font-size:9px;font-weight:700;color:#e2e8f0;text-align:center;line-height:1.1;margin-top:2px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r-tslot .t-empty{font-size:9px;color:#475569;font-weight:700}.tbar{background:#1e202c;border:1px solid #33374d;border-radius:8px;padding:10px;min-height:438px;max-height:438px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}.t-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2e3246;padding-bottom:7px}.t-title{font-size:13px;font-weight:700;color:#fbbf24}.t-clr{background:#14151f;color:#94a3b8;border:1px solid #2e3246;border-radius:4px;padding:2px 7px;font-size:11px;cursor:pointer}.t-gen{background:#14151f;border:1px solid #2e3246;border-radius:6px;padding:7px}.t-gen-lbl{font-size:11px;font-weight:700;color:#fbbf24;margin-bottom:5px}.t-list{display:flex;flex-direction:column;gap:5px}.t-chip{background:#1e202c;color:#cbd5e1;border:1px solid #3f445e;border-radius:5px;padding:5px 7px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left}.t-chip img{width:28px;height:28px;border-radius:4px;object-fit:cover;flex-shrink:0;background:#0c0b0a}.t-chip.picked{background:rgba(16,185,129,.2);border-color:#10b981;color:#34d399;font-weight:700}.t-desc{background:#12131a;border:1px solid #2e3246;border-radius:5px;padding:7px;font-size:11.5px;color:#cbd5e1;line-height:1.4;margin-top:auto}';
-  document.head.appendChild(st);
-
-  window.petTalentsState = [{}, {}, {}, {}, {}];
-  try { var tl = new URL(location.href).searchParams.get('tl'); if (tl) { var p = JSON.parse(decodeURIComponent(escape(atob(tl)))); if (Array.isArray(p) && p.length === 5) window.petTalentsState = p; } } catch (e) {}
-  function getNatureIcon(natureName) {
-    var base = typeof CDN !== 'undefined' ? CDN : 'https://cloudfront.net';
-    var im = window.READER_IMAGES || {};
-    var map = window.NATURE_ICONS || im.natures || {};
-    var code = map[natureName];
-    if (code && typeof code === 'object' && code.src) return base + code.src;
-    if (typeof code === 'string') {
-      var k = code.toLowerCase();
-      var entry = (im.cards && (im.cards[code] || im.cards[k] || im.cards[code.toUpperCase()])) ||
-                  (im.skills && (im.skills[code] || im.skills[k])) ||
-                  (im.natures && im.natures[code]);
-      if (entry && entry.src) return base + entry.src;
-      return base + 'assets/natures/' + k + '.png';
-    }
-    return '';
-  }
-
-
-
-  function getPetNatureGroups(pk) {
-    if (!pk || !window.DATA || !window.DATA.pets || !Array.isArray(window.DATA.pets[pk])) return null;
-    var list = window.DATA.pets[pk], groups = {};
-    list.forEach(function (it) {
-      if (!it || it.pos === 0 || it.pos_label === '外表' || !it.nature) return;
-      var posKey = String(it.pos);
-      if (!groups[posKey]) groups[posKey] = { label: it.pos_label || ('等位' + posKey), items: [] };
-      if (!groups[posKey].items.some(function (x) { return x.nature === it.nature; })) {
-        groups[posKey].items.push({
-          nature: it.nature,
-          desc: (it.desc || '').replace(/<[^>]+>/g, ''),
-          icon: getNatureIcon(it.nature),
-          prob: it.prob_label || ''
-        });
-      }
-    });
-    return Object.keys(groups).length ? groups : null;
-  }
-
-  function renderSlots() {
-    document.querySelectorAll('#tabs .r-row').forEach(function (row, idx) {
-      var pk = (typeof team !== 'undefined' && team[idx]) ? team[idx].p : '';
-      var box = row.querySelector('.r-tbox') || row.appendChild(Object.assign(document.createElement('div'), { className: 'r-tbox' }));
-      var groups = getPetNatureGroups(pk);
-      var posKeys = groups ? Object.keys(groups).sort(function (a, b) { return Number(a) - Number(b); }) : [];
-      var state = window.petTalentsState[idx] || {}, h = '';
-      posKeys.forEach(function (posKey) {
-        var it = state[posKey], posLbl = 'VT' + posKey;
-        if (it) {
-          var vn = tr(it.nature);
-          h += '<div class="r-tslot filled" title="' + posLbl + ': ' + vn + ' (Bấm để gỡ)" onclick="event.stopPropagation();delete window.petTalentsState[' + idx + '][\'' + posKey + '\'];renderRightTalentPanel(true)">' +
-            (it.icon ? '<img src="' + it.icon + '" onerror="this.style.display=\'none\'">' : '') +
-            '<span class="t-lbl">' + vn + '</span></div>';
-        } else h += '<div class="r-tslot" title="' + posLbl + '"><span class="t-empty">' + posLbl + '</span></div>';
-      });
-      if (box.innerHTML !== h) box.innerHTML = h;
-    });
-  }
-
-  var lastPk = null, lastIdx = -1;
-  window.renderRightTalentPanel = function (force) {
-    renderSlots();
-    var main = document.querySelector('#ws .main'); if (!main) return;
-    var idx = typeof cur !== 'undefined' ? cur : 0, pk = (typeof team !== 'undefined' && team[idx]) ? team[idx].p : '';
-    var tbar = main.querySelector('.tbar');
-    if (!force && tbar && pk === lastPk && idx === lastIdx) return;
-    lastPk = pk; lastIdx = idx;
-    if (!tbar) tbar = main.appendChild(Object.assign(document.createElement('div'), { className: 'tbar' }));
-    var groups = getPetNatureGroups(pk);
-    if (!pk || !groups) { tbar.innerHTML = '<div class="t-head"><span class="t-title">🧬 Thiên tính (Vị trí ' + (idx + 1) + ')</span></div><div style="color:#64748b;font-size:12px;text-align:center;margin-top:40px">' + (pk ? 'Pet này chỉ có thiên tính Ngoại hình' : 'Chọn Linh Thú để xem Thiên tính') + '</div>'; return; }
-    var state = window.petTalentsState[idx] || (window.petTalentsState[idx] = {}), cache = {};
-    var posKeys = Object.keys(groups).sort(function (a, b) { return Number(a) - Number(b); });
-    var h = '<div class="t-head"><span class="t-title">🧬 ' + tr(pk) + ' (' + Object.keys(state).length + '/' + posKeys.length + ')</span><button type="button" class="t-clr" onclick="window.petTalentsState[' + idx + ']={};renderRightTalentPanel(true)">Xóa</button></div>';
-    posKeys.forEach(function (g) {
-      var grp = groups[g];
-      h += '<div class="t-gen"><div class="t-gen-lbl">' + tr(grp.label) + ' (Chọn 1)</div><div class="t-list">' + grp.items.map(function (it, i) {
-        var kid = g + '_' + i; cache[kid] = { g: g, nature: it.nature, desc: it.desc, icon: it.icon };
-        var pked = state[g] && state[g].nature === it.nature;
-        return '<button type="button" class="t-chip' + (pked ? ' picked' : '') + '" data-tk="' + kid + '">' + (it.icon ? '<img src="' + it.icon + '" onerror="this.style.display=\'none\'">' : '') + '<span>' + (pked ? '✓ ' : '') + tr(it.nature) + '</span></button>';
-      }).join('') + '</div></div>';
-    });
-    tbar.innerHTML = h + '<div class="t-desc" id="t-tip">Di chuột hoặc bấm chọn 1 thiên tính ở mỗi vị trí.</div>';
-    tbar.querySelectorAll('.t-chip').forEach(function (b) {
-      var inf = cache[b.getAttribute('data-tk')];
-      b.onmouseenter = function () { var t = document.getElementById('t-tip'); if (t) t.innerHTML = '<b style="color:#fbbf24">' + tr(inf.nature) + '</b>' + (inf.desc ? '<div style="margin-top:4px">' + tr(inf.desc) + '</div>' : ''); };
-      b.onclick = function () { var s = window.petTalentsState[idx]; if (s[inf.g] && s[inf.g].nature === inf.nature) delete s[inf.g]; else s[inf.g] = { nature: inf.nature, icon: inf.icon, desc: inf.desc }; renderRightTalentPanel(true); };
-    });
+(function(){
+  var s=document.createElement('style');
+  s.textContent='.wrap{max-width:1860px!important}.main{grid-template-columns:190px 1fr 260px 265px 280px!important}.r-skills{flex:0 0 auto!important}.r-tbox{display:flex;align-items:center;gap:4px;padding-left:8px;border-left:1px dashed #3f445e;margin-left:auto;overflow-x:auto}.r-tslot{width:46px;height:64px;background:#0c0b0a;border:1px solid #3f3b34;border-radius:5px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;flex-shrink:0;padding:2px}.r-tslot.ext{border-style:dashed;border-color:#0284c7}.r-tslot.filled{border-style:solid;border-color:#fbbf24;background:#1a1814}.r-tslot img{width:34px;height:34px;border-radius:4px;object-fit:cover;display:block}.r-tslot .t-lbl{font-size:9px;font-weight:700;color:#e2e8f0;text-align:center;line-height:1.1;margin-top:2px;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.r-tslot .t-empty{font-size:9px;color:#475569;font-weight:700}.tbar{background:#1e202c;border:1px solid #33374d;border-radius:8px;padding:10px;min-height:438px;max-height:438px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}.t-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2e3246;padding-bottom:7px}.t-title{font-size:13px;font-weight:700;color:#fbbf24}.t-clr{background:#14151f;color:#94a3b8;border:1px solid #2e3246;border-radius:4px;padding:2px 7px;font-size:11px;cursor:pointer}.t-search{width:100%;background:#12131a;color:#fff;border:1px solid #3f445e;border-radius:5px;padding:5px 8px;font-size:12px}.t-gen{background:#14151f;border:1px solid #2e3246;border-radius:6px;padding:7px}.t-gen-lbl{font-size:11px;font-weight:700;color:#fbbf24;margin-bottom:5px;display:flex;justify-content:space-between}.t-list{display:flex;flex-direction:column;gap:5px;max-height:165px;overflow-y:auto;padding-right:2px}.ebar .t-list{max-height:265px}.t-chip{background:#1e202c;color:#cbd5e1;border:1px solid #3f445e;border-radius:5px;padding:5px 7px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left}.t-chip img{width:26px;height:26px;border-radius:4px;object-fit:cover;flex-shrink:0;background:#0c0b0a}.t-chip.picked{background:rgba(16,185,129,.2);border-color:#10b981;color:#34d399;font-weight:700}.t-desc{background:#12131a;border:1px solid #2e3246;border-radius:5px;padding:7px;font-size:11.5px;color:#cbd5e1;line-height:1.4;margin-top:auto}';
+  document.head.appendChild(s);
+  window.petTalentsState=[{},{},{},{},{}];
+  try{var tl=new URL(location.href).searchParams.get('tl');if(tl){var p=JSON.parse(decodeURIComponent(escape(atob(tl))));if(Array.isArray(p)&&p.length===5)window.petTalentsState=p;}}catch(e){}
+  var allC=null,EXT=['c1','c2','c3'],lPk=null,lIdx=-1,kw='',el=function(t,c,x){var d=document.createElement(t);if(c)d.className=c;if(x!==undefined)d.textContent=x;return d;};
+  function getIcon(n){var b=typeof CDN!=='undefined'?CDN:'https://cloudfront.net',im=window.READER_IMAGES||{},c=(window.NATURE_ICONS||im.natures||{})[n];if(c&&c.src)return b+c.src;if(typeof c==='string'){var k=c.toLowerCase(),e=(im.cards&&(im.cards[c]||im.cards[k]||im.cards[c.toUpperCase()]))||(im.skills&&(im.skills[c]||im.skills[k]))||(im.natures&&(im.natures[c]||im.natures[k]));return e&&e.src?b+e.src:b+'assets/natures/'+k+'.png';}return '';}
+  function getAll(){if(allC)return allC;var m={},pets=(window.DATA&&window.DATA.pets)||{};Object.keys(pets).forEach(function(pk){(pets[pk]||[]).forEach(function(it){if(it&&it.pos!==0&&it.pos_label!=='外表'&&it.nature){var d=(it.desc||'').replace(/<[^>]+>/g,'');if(!m[it.nature])m[it.nature]={nature:it.nature,desc:d,icon:getIcon(it.nature)};else if(!m[it.nature].desc&&d)m[it.nature].desc=d;}});});[window.NATURE_ICONS,window.READER_NATURE_EXTRA,window.READER_IMAGES&&window.READER_IMAGES.natures].forEach(function(o){if(o&&typeof o==='object')Object.keys(o).forEach(function(n){if(n&&!m[n])m[n]={nature:n,desc:(o[n]&&o[n].desc)?String(o[n].desc).replace(/<[^>]+>/g,''):'',icon:getIcon(n)};});});var l=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return String(tr(a.nature)).localeCompare(String(tr(b.nature)),'vi');});return l.length?(allC=l):l;}
+  function getGroups(pk){var g={};((pk&&window.DATA&&window.DATA.pets&&window.DATA.pets[pk])||[]).forEach(function(it){if(!it||it.pos===0||it.pos_label==='外表'||!it.nature)return;var k=String(it.pos);if(!g[k])g[k]={label:it.pos_label||('等位'+k),items:[]};if(!g[k].items.some(function(x){return x.nature===it.nature;}))g[k].items.push({nature:it.nature,desc:(it.desc||'').replace(/<[^>]+>/g,''),icon:getIcon(it.nature)});});return g;}
+  function renderSlots(){document.querySelectorAll('#tabs .r-row').forEach(function(row,idx){var pk=(typeof team!=='undefined'&&team[idx])?team[idx].p:'',box=row.querySelector('.r-tbox')||row.appendChild(el('div','r-tbox')),keys=EXT.concat(Object.keys(getGroups(pk)).sort(function(a,b){return a-b;})),st=window.petTalentsState[idx]||{},sig=keys.map(function(k){return k+':'+(st[k]?st[k].nature:'');}).join('|');if(box.dataset.sig===sig)return;box.dataset.sig=sig;box.innerHTML='';keys.forEach(function(k,i){var isE=i<3,it=st[k],lbl=isE?('TC'+(i+1)):('VT'+k),sl=el('div','r-tslot'+(isE?' ext':'')+(it?' filled':''));if(it){var vn=tr(it.nature);sl.title=lbl+': '+vn+' (Bấm gỡ)';sl.onclick=function(e){e.stopPropagation();delete window.petTalentsState[idx][k];renderRightTalentPanel(true);};if(it.icon){var im=el('img');im.src=it.icon;im.onerror=function(){this.style.display='none';};sl.appendChild(im);}sl.appendChild(el('span','t-lbl',vn));}else{sl.title=lbl;sl.appendChild(el('span','t-empty',lbl));}box.appendChild(sl);});});}
+  window.renderRightTalentPanel=function(force){
+    renderSlots();var main=document.querySelector('#ws .main');if(!main)return;
+    var idx=typeof cur!=='undefined'?cur:0,pk=(typeof team!=='undefined'&&team[idx])?team[idx].p:'',ebar=main.querySelector('.ebar'),tbar=main.querySelector('.tbar:not(.ebar)');
+    if(!force&&ebar&&tbar&&pk===lPk&&idx===lIdx)return;lPk=pk;lIdx=idx;if(!ebar)ebar=main.appendChild(el('div','tbar ebar'));if(!tbar)tbar=main.appendChild(el('div','tbar'));
+    var g=getGroups(pk),st=window.petTalentsState[idx]||(window.petTalentsState[idx]={}),keys=Object.keys(g).sort(function(a,b){return a-b;}),q=kw.trim().toLowerCase(),eCnt=EXT.filter(function(k){return !!st[k];}).length,dCnt=keys.filter(function(k){return !!st[k];}).length;
+    function mkHead(p,tit,clrKeys){p.innerHTML='';var hd=el('div','t-head'),cb=el('button','t-clr','Xóa');hd.appendChild(el('span','t-title',tit));cb.type='button';cb.onclick=function(){clrKeys.forEach(function(k){delete st[k];});renderRightTalentPanel(true);};hd.appendChild(cb);p.appendChild(hd);}
+    function chip(it,pked,tip,fn){var b=el('button','t-chip'+(pked?' picked':''));b.type='button';if(it.icon){var im=el('img');im.src=it.icon;im.onerror=function(){this.style.display='none';};b.appendChild(im);}b.appendChild(el('span','',(pked?'✓ ':'')+tr(it.nature)));b.onmouseenter=function(){tip.innerHTML='';var bt=el('b','',tr(it.nature));bt.style.color='#fbbf24';tip.appendChild(bt);if(it.desc){var dd=el('div','',tr(it.desc));dd.style.marginTop='4px';tip.appendChild(dd);}};b.onclick=fn;return b;}
+    mkHead(ebar,'⭐ Thiên tính ngoài ('+eCnt+'/3)',EXT);
+    var inp=el('input','t-search');inp.id='t-inp';inp.placeholder='🔍 Tìm thiên tính ngoài...';inp.value=kw;inp.oninput=function(){var p=inp.selectionStart;kw=inp.value;renderRightTalentPanel(true);var n=document.getElementById('t-inp');if(n){n.focus();n.setSelectionRange(p,p);}};ebar.appendChild(inp);
+    var etip=el('div','t-desc','Di chuột xem mô tả, bấm chọn tối đa 3.'),eLst=el('div','t-list'),all=getAll(),fAll=q?all.filter(function(it){return String(tr(it.nature)).toLowerCase().indexOf(q)!==-1||String(it.nature).toLowerCase().indexOf(q)!==-1;}):all;
+    fAll.forEach(function(it){var fk=EXT.find(function(k){return st[k]&&st[k].nature===it.nature;});eLst.appendChild(chip(it,!!fk,etip,function(){if(fk)delete st[fk];else{var ek=EXT.find(function(k){return !st[k];});if(!ek)return;st[ek]={nature:it.nature,icon:it.icon,desc:it.desc};}renderRightTalentPanel(true);}));});
+    ebar.appendChild(eLst);ebar.appendChild(etip);
+    mkHead(tbar,'🧬 '+(pk?tr(pk):'Thiên tính Pet')+' ('+dCnt+'/'+keys.length+')',keys);
+    var tip=el('div','t-desc','Di chuột xem mô tả, bấm chọn thiên tính Pet.');
+    if(!pk||!keys.length)tbar.appendChild(el('div','t-empty',pk?'Pet này chỉ có thiên tính Ngoại hình':'Chọn Linh Thú để xem Thiên tính'));
+    keys.forEach(function(k){var grp=g[k],gen=el('div','t-gen'),gl=el('div','t-gen-lbl'),lst=el('div','t-list');gl.appendChild(el('span','',tr(grp.label)+' (Chọn 1)'));gl.appendChild(el('span','',String(grp.items.length)));gen.appendChild(gl);grp.items.forEach(function(it){var pked=st[k]&&st[k].nature===it.nature;lst.appendChild(chip(it,pked,tip,function(){if(pked)delete st[k];else st[k]={nature:it.nature,icon:it.icon,desc:it.desc};renderRightTalentPanel(true);}));});gen.appendChild(lst);tbar.appendChild(gen);});
+    tbar.appendChild(tip);
   };
-
-  var oldShare = window.share; window.share = function () { if (oldShare) oldShare(); setTimeout(function () { var u = new URL(location.href); u.searchParams.set('tl', btoa(unescape(encodeURIComponent(JSON.stringify(window.petTalentsState))))); history.replaceState({}, '', u); if (navigator.clipboard) navigator.clipboard.writeText(u.toString()); }, 50); };
-  var oldReset = window.resetAll; window.resetAll = function () { window.petTalentsState = [{}, {}, {}, {}, {}]; if (oldReset) oldReset(); setTimeout(function () { renderRightTalentPanel(true); }, 50); };
-  setInterval(function () { renderRightTalentPanel(false); }, 250);
+  var oS=window.share,oR=window.resetAll;
+  window.share=function(){if(oS)oS();setTimeout(function(){var u=new URL(location.href);u.searchParams.set('tl',btoa(unescape(encodeURIComponent(JSON.stringify(window.petTalentsState)))));history.replaceState({},'',u);if(navigator.clipboard)navigator.clipboard.writeText(u.toString());},50);};
+  window.resetAll=function(){window.petTalentsState=[{},{},{},{},{}];if(oR)oR();setTimeout(function(){renderRightTalentPanel(true);},50);};
+  setInterval(function(){renderRightTalentPanel(false);},250);
 })();
