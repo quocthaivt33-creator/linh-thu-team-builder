@@ -3,18 +3,38 @@ import re
 import urllib.request
 
 BASE_URL = "https://d167nndrwe73cl.cloudfront.net/"
-SOURCE_HTML = BASE_URL + "petsinfo_public_2.html"
+SOURCE_PAGES = [
+    BASE_URL + "petsinfo_public_2.html",
+    BASE_URL + "skillcard_public.html"
+]
 SAVE_DIR = "."
+
+# Giữ lại app1.js, app2.js, translations.js của bạn để không mất giao diện tiếng Việt
 IGNORE_FILES = {"app1.js", "app2.js", "translations.js"}
 
-html = urllib.request.urlopen(SOURCE_HTML).read().decode("utf-8")
+js_files = {
+    "pet-data.js",
+    "card-data.js",
+    "card-ids.js",
+    "card-catalogue-data.js",
+    "card-catalogue.js",
+    "skill-stat-data.js",
+    "reader-skill-stats.js",
+    "image-data.js",
+    "reader-images.js",
+    "localization.js",
+    "pet3d-data.js",
+    "reader-pet3d.js"
+}
 
-# 1. Tìm tất cả các file .js xuất hiện ở bất kỳ đâu trong mã nguồn HTML
-js_files = set(re.findall(r'["\']([^"\']*?\.js)(?:\?[^"\']*)?["\']', html))
-
-# Bổ sung ép tải các file data lõi phòng trường hợp trang nguồn load động
-core_files = {"pet-data.js", "card-data.js", "skill-stat-data.js", "image-data.js", "localization.js"}
-js_files.update(core_files)
+# Quét tất cả file .js từ cả 2 trang nguồn
+for page_url in SOURCE_PAGES:
+    try:
+        html = urllib.request.urlopen(page_url).read().decode("utf-8")
+        found = re.findall(r'["\']([^"\']*?\.js)(?:\?[^"\']*)?["\']', html)
+        js_files.update(found)
+    except Exception as e:
+        print(f"Không đọc được {page_url}: {e}")
 
 for js_path in js_files:
     if js_path.startswith("http") and not js_path.startswith(BASE_URL):
@@ -28,15 +48,15 @@ for js_path in js_files:
     save_path = os.path.join(SAVE_DIR, file_name)
     try:
         urllib.request.urlretrieve(full_url, save_path)
-        print(f"Đang cập nhật: {full_url} -> {save_path}")
-    except Exception as e:
-        print(f"Bỏ qua {file_name} (không tồn tại trên nguồn)")
+        print(f"Đã cập nhật: {file_name}")
+    except Exception:
+        print(f"Bỏ qua (không tồn tại): {file_name}")
 
-# 2. Dự phòng: Nếu window.DATA nằm thẳng trong HTML thì trích xuất ra pet-data.js
-match = re.search(r'(window\.DATA\s*=\s*\{.*?\};)', html, re.DOTALL)
-if match:
-    with open(os.path.join(SAVE_DIR, "pet-data.js"), "w", encoding="utf-8") as f:
-        f.write(match.group(1))
-    print("Đã trích xuất trực tiếp window.DATA từ HTML vào pet-data.js")
+# Tải thêm bản translations.js gốc của CloudFront thành translations-cn.js để tham chiếu từ mới
+try:
+    urllib.request.urlretrieve(BASE_URL + "translations.js", os.path.join(SAVE_DIR, "translations-cn.js"))
+    print("Đã tải bản từ điển gốc mới nhất -> translations-cn.js")
+except Exception:
+    pass
 
-print("Hoàn tất đồng bộ dữ liệu!")
+print("Hoàn tất đồng bộ toàn bộ dữ liệu!")
