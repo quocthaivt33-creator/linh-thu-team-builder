@@ -113,7 +113,7 @@
         bar.dataset.noTranslate = '';
         bar.className = 'vi-language-bar';
         bar.innerHTML = '<a href="index.html">← Mục lục tiếng Việt</a>'
-            + '<span>Bản dịch tham khảo · Di chuột lên tên để xem chữ gốc</span>'
+            + '<span>Di chuột lên tên để xem chữ gốc</span>'
             + '<button type="button" id="vi-language-toggle">Xem tiếng Trung</button>';
         document.body.prepend(bar);
         const style = document.createElement('style');
