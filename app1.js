@@ -2,25 +2,14 @@ const CDN="https://"+"d167nndrwe73cl"+".cloudfront.net/",P=5,S=8,C=10,LV=["0","1
 const tr=t=>(t&&typeof INFO_VI_TRANSLATIONS!=="undefined"&&INFO_VI_TRANSLATIONS[t])?INFO_VI_TRANSLATIONS[t]:(t||"");
 const D=window.DATA||{},pets=D.base_info||{},cats=D.skill_categories||{},cards=window.READER_CARD_DATA||{},cIds=window.READER_CARD_IDS||{},stats=window.READER_SKILL_STATS||{},imgs=window.READER_IMAGES||{};
 const catGroups=(window.READER_CARD_CATALOGUE&&window.READER_CARD_CATALOGUE.groups)||[],petDataRaw=window.READER_PET_DATA||{};
-// 1. Tự động gộp Pet mới từ CloudFront và gắn nhãn [MỚI] để dễ nhận biết
-const newPetSet = new Set();
+// Chỉ gộp Pet thật (có hình ảnh hoặc chỉ số HP), bỏ qua ID rác/thử nghiệm
 Object.keys(petDataRaw).forEach(pk => {
-  if (!pets[pk]) {
-    const raw = petDataRaw[pk];
-    pets[pk] = raw.base_info || raw;
+  const raw = petDataRaw[pk];
+  const info = raw.base_info || raw;
+  if (!pets[pk] && info && (info.hp || info.HP || (imgs.pets && imgs.pets[pk]))) {
+    pets[pk] = info;
     if (raw.skill_categories) cats[pk] = raw.skill_categories;
-    newPetSet.add(pk);
   }
-});
-
-// 2. Tự động gộp thêm thẻ kỹ năng mới từ card-catalogue-data.js (nếu có)
-catGroups.forEach(g => {
-  (g.cards || g.items || []).forEach(item => {
-    const ck = typeof item === "string" ? item : (item.id || item.key || item.name);
-    if (ck && !cards[ck] && typeof item === "object") {
-      cards[ck] = item;
-    }
-  });
 });
 
 const getCardOrder=ck=>{const n=parseInt(cIds[ck]?.[0]||cards[ck]?.index||(cards[ck]?.icon||"").match(/\d+/)?.[0]||9999,10);return isNaN(n)?9999:n;};
