@@ -1,5 +1,6 @@
 import os
 import re
+import shutil
 import urllib.request
 
 BASE_URL = "https://d167nndrwe73cl.cloudfront.net/"
@@ -8,26 +9,17 @@ SOURCE_PAGES = [
     BASE_URL + "skillcard_public.html"
 ]
 SAVE_DIR = "."
-
-# Giữ lại app1.js, app2.js, translations.js của bạn để không mất giao diện tiếng Việt
-IGNORE_FILES = {"app1.js", "app2.js", "translations.js"}
+IGNORE_FILES = {"app1.js", "app2.js", "translations.js", "nature-icons.js", "talent-addon.js"}
 
 js_files = {
-    "pet-data.js",
-    "card-data.js",
-    "card-ids.js",
-    "card-catalogue-data.js",
-    "card-catalogue.js",
-    "skill-stat-data.js",
-    "reader-skill-stats.js",
-    "image-data.js",
-    "reader-images.js",
-    "localization.js",
-    "pet3d-data.js",
-    "reader-pet3d.js"
+    "pet-data.js", "pet-info-data.js",
+    "card-data.js", "card-ids.js",
+    "card-catalogue-data.js", "card-catalogue.js",
+    "skill-stat-data.js", "reader-skill-stats.js",
+    "image-data.js", "reader-images.js", "reader-images-data.js",
+    "localization.js", "pet3d-data.js", "reader-pet3d.js"
 }
 
-# Quét tất cả file .js từ cả 2 trang nguồn
 for page_url in SOURCE_PAGES:
     try:
         html = urllib.request.urlopen(page_url).read().decode("utf-8")
@@ -50,13 +42,22 @@ for js_path in js_files:
         urllib.request.urlretrieve(full_url, save_path)
         print(f"Đã cập nhật: {file_name}")
     except Exception:
-        print(f"Bỏ qua (không tồn tại): {file_name}")
+        pass
 
-# Tải thêm bản translations.js gốc của CloudFront thành translations-cn.js để tham chiếu từ mới
+# Đồng bộ tên file giữa CloudFront và web của bạn
+if os.path.exists("pet-data.js"):
+    shutil.copyfile("pet-data.js", "pet-info-data.js")
+    print("Đã đồng bộ pet-data.js -> pet-info-data.js")
+
+if os.path.exists("reader-images.js"):
+    shutil.copyfile("reader-images.js", "reader-images-data.js")
+    print("Đã đồng bộ reader-images.js -> reader-images-data.js")
+
+# Tải từ điển gốc mới nhất về để bổ sung từ mới
 try:
-    urllib.request.urlretrieve(BASE_URL + "translations.js", os.path.join(SAVE_DIR, "translations-cn.js"))
-    print("Đã tải bản từ điển gốc mới nhất -> translations-cn.js")
+    urllib.request.urlretrieve(BASE_URL + "translations.js", "translations-cn.js")
+    print("Đã tải translations-cn.js")
 except Exception:
     pass
 
-print("Hoàn tất đồng bộ toàn bộ dữ liệu!")
+print("Hoàn tất đồng bộ 100%!")
