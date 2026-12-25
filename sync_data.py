@@ -9,7 +9,7 @@ SOURCE_PAGES = [
     BASE_URL + "skillcard_public.html"
 ]
 SAVE_DIR = "."
-IGNORE_FILES = {"app1.js", "app2.js", "translations.js", "nature-icons.js", "talent-addon.js"}
+IGNORE_FILES = {"app1.js", "app2.js", "translations.js", "nature-icons.js", "talent-addon.js", "pet-info-data.js"}
 
 js_files = {
     "pet-data.js", "pet-info-data.js",
@@ -45,9 +45,6 @@ for js_path in js_files:
         pass
 
 # Đồng bộ tên file giữa CloudFront và web của bạn
-if os.path.exists("pet-data.js"):
-    shutil.copyfile("pet-data.js", "pet-info-data.js")
-    print("Đã đồng bộ pet-data.js -> pet-info-data.js")
 
 if os.path.exists("reader-images.js"):
     shutil.copyfile("reader-images.js", "reader-images-data.js")
