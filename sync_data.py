@@ -2,7 +2,7 @@ import os
 import re
 import urllib.request
 
-BASE_URL = "https://cloudfront.net"
+BASE_URL = "https://d167nndrwe73cl.cloudfront.net/"
 SOURCE_HTML = BASE_URL + "petsinfo_public_2.html"
 SAVE_DIR = "."
 
